@@ -4,8 +4,20 @@ Every factory release, newest first, in the [Keep a Changelog](https://keepachan
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-25
+
+### Security
+
+- **The guard fails closed when it cannot answer.** By default Claude Code lets a tool call run when its `PreToolUse` hook times out or throws. The guard's hook had a 15 s timeout, so a guard that hung let the call through wherever the in-process guard was not there to refuse it too, and a throw in the in-process guard did the same. Both now set `onFailure: "block"`: the plugin's guard entry, which the runner's managed settings copy, and the SDK callback. `guard.int.test.ts` shows both on the pinned CLI, each with a control that lets the write through without the setting.
+
 ### Changed
 
+- **Claude Code 2.1.352 and Agent SDK 0.3.352** (were 2.1.306 and 0.3.306), by the operator's decision of 2026-12-25 to move before the freeze. They carry fixes released without an advisory, among them a Bash permission bypass through a crafted environment prefix and a sandbox escape when creating a worktree (2.1.319), deny rules not applied to the file a `cp` or `mv` writes (2.1.321), and Write and Edit reaching a path under a `Read` deny rule (2.1.323). No advisory affects either version.
+  - `config/factory.yaml`, the controller's SDK dependency, the runner image (both platform tarballs and the CLI binary, by SHA-256) and the CI and eval workflows' `claude-code` move together; the floor stays at 2.1.271.
+  - **Breaking** for `takeover`: the operator's own `claude` must report 2.1.352.
+  - **Sandboxed Bash follows the permission rules** from 2.1.325, instead of being approved by the sandbox. Only the builder has Bash, and its `Bash` allow rule covers it: a new runner case runs a builder's ordinary commands (pipes, substitutions, variable prefixes, `xargs`, heredocs) and expects none refused.
+  - **Checked on the new pin:** a pinned model the endpoint does not serve ends the session, and no other model is asked. Telemetry carries no prompt, command or file text. Claude Code loads four more built-in mods by default; they register no command hook, and a scripted session makes the same number of model requests as on 2.1.306.
+  - The session options name `settingsDelivery: "argv"`, today's behaviour, which the SDK will stop defaulting to.
 - **Development dependencies:** `@types/node` 24.19.2, ESLint 10.14.0, `globals` 17.14.0, markdownlint-cli2 0.24.0, typescript-eslint 8.72.1 and Vitest 5.1.0 (Dependabot's #81). The new `@types/node` deprecates `dns.lookup`'s `verbatim: true`, so the runner's egress proxy now asks for `order: "verbatim"`, the same resolver order.
 
 ### Fixed
@@ -593,7 +605,8 @@ The Phase 0 foundation (#4–#14).
 - Two fixture targets, `ts-mini` and `py-mini`, with seeded tasks, golden patches and hidden tests.
 - The operator guide and the threat model.
 
-[Unreleased]: https://github.com/caglarsubas/software-factory-claude-code/compare/v0.30.1...HEAD
+[Unreleased]: https://github.com/caglarsubas/software-factory-claude-code/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/caglarsubas/software-factory-claude-code/compare/v0.30.1...v0.31.0
 [0.30.1]: https://github.com/caglarsubas/software-factory-claude-code/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/caglarsubas/software-factory-claude-code/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/caglarsubas/software-factory-claude-code/compare/v0.28.0...v0.29.0

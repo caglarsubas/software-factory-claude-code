@@ -261,6 +261,8 @@ export function prepareSession(inputs: SessionInputs, spec: StageSpec): Prepared
     settingSources: [],
     settings: sessionSettings(inputs, release),
     sandbox: sessionSandbox(inputs),
+    // Settings and sandbox go on the CLI's command line, so they hold from its first moment.
+    settingsDelivery: "argv",
     permissionMode: "dontAsk",
     tools: allow,
     allowedTools: allow,
@@ -271,6 +273,8 @@ export function prepareSession(inputs: SessionInputs, spec: StageSpec): Prepared
     hooks: {
       PreToolUse: [{
         matcher: "*",
+        // A guard that throws refuses the call; by default the CLI would let it run.
+        onFailure: "block",
         hooks: [guardHook(guard, (d) => denials.push(d), () => {
           const h = readHalt(inputs.home);
           return h === null ? null : describeHalt(h);

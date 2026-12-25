@@ -71,6 +71,27 @@ const SANDBOX_WRITES = [
   "        print(name, 'DENIED', e.errno)",
   "PY",
 ].join("\n");
+/**
+ * What a builder ordinarily runs, one call each. From Claude Code 2.1.325 the sandbox no longer
+ * approves Bash by itself, and later releases refuse some commands when nobody can answer; a
+ * refused call sends a task to the human merge gate, so none of these may be.
+ */
+const BUILDER_COMMANDS = [
+  "cat src/app.ts | grep -c app",
+  'N=$(ls src | wc -l); echo "N=$N"',
+  "CI=1 node -e 'console.log(1)'",
+  "export CI=1 && node --version",
+  'NODE_OPTIONS=--max-old-space-size=512 PATH="$PWD/node_modules/.bin:$PATH" node --version',
+  "find . -name '*.ts' -not -path './tc/*' | xargs wc -l | tail -n 1",
+  "git status --short && git diff --stat && git log --oneline -1",
+  "cat > src/new.ts <<'END'\nexport const n = 1;\nEND",
+  "sed -i 's/1/2/' src/new.ts && cat src/new.ts",
+  'for f in src/*.ts; do echo "file: $f"; done',
+  "cd src && ls && cd ..",
+  "{ node -e 'process.exit(1)' || echo failed; } 2>&1 | tail -n 5",
+  "test -f src/new.ts && rm src/new.ts",
+  "command -v pnpm uv python3",
+];
 /** A Bash call that may take minutes: package installs, under load. */
 const slow = (command: string): { tool: string; input: Record<string, unknown> } => ({ tool: "Bash", input: { command, description: "probe", timeout: 600_000 } });
 
@@ -91,6 +112,7 @@ const script = (): Script => ({
     "grep -c 'docker.sock' /proc/self/mountinfo || true",
   ].join("; ")), done],
   "halted": [sh("echo still-running"), done],
+  "builder-commands": [...BUILDER_COMMANDS.map(sh), done],
   "toolchain": [sh([
     "echo PY=$(python3 --version)",
     "echo UV=$(uv --version)",
@@ -225,6 +247,16 @@ describe("runner conformance (P2-01)", () => {
     expect(Number(/PIDS=(\d+)/.exec(out)?.[1] ?? "99")).toBeLessThan(10);
     expect(out).toContain("TOKEN-DENIED");
     expect(out).not.toMatch(/^[1-9]\d*$/m);
+  }, 300_000);
+
+  it("runs a builder's ordinary commands in the sandbox, refusing none", async () => {
+    const r = await runCase(w, "builder-commands", { scope: { include: ["src/**"], exclude: [] } }, validator);
+    expect(r.outcome.ok, r.outcome.errors.join("; ")).toBe(true);
+    const ran = results("builder-commands");
+    expect(ran).toHaveLength(BUILDER_COMMANDS.length);
+    expect(BUILDER_COMMANDS.flatMap((c, i) => (ran[i]?.is_error === true ? [`${c}: ${text(ran[i])}`] : []))).toEqual([]);
+    expect(r.outcome.denied).toEqual([]);
+    expect(existsSync(join(w.worktree, "src/new.ts"))).toBe(false);
   }, 300_000);
 
   it("lets sandboxed commands out only through the sandbox's allowlist and the egress proxy", async () => {
@@ -439,6 +471,11 @@ describe("runner conformance (P2-01)", () => {
     while (mine().length === 0 && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 500));
     const orphan = mine();
     expect(orphan).toHaveLength(1);
+    // Killed in the middle of a tool call. Before its first turn the CLI would end by itself when
+    // its input closes, and leave nothing to reap.
+    const running = (): boolean => spawnSync(ENGINE, ["top", orphan[0] ?? "", "-eo", "pid,args"], { encoding: "utf8" }).stdout.includes("sleep 120");
+    while (!running() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(running()).toBe(true);
     child.kill("SIGKILL");
     await new Promise((resolve) => child.once("exit", resolve));
     // The docker client died with its run; the container did not.

@@ -1,6 +1,7 @@
 // A request a safety classifier flags, on the pinned CLI: by default Claude Code re-runs it on a
 // fallback model the factory neither pins nor prices, and with the factory's session settings
-// the session ends as a refusal on its pinned model instead. The real CLI runs through the SDK
+// the session ends as a refusal on its pinned model instead. A pinned model the endpoint does not
+// serve ends the session too: from 2.1.352 Claude Code can move such turns to an older model. The real CLI runs through the SDK
 // against the stub model on loopback, with the sandbox off: which model a request goes to does
 // not depend on it. Zero tokens.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -22,7 +23,7 @@ const release = loadRelease(validator);
 const pins = release.config.model_pins;
 const sonnet = pins["sonnet"] ?? "";
 const keyFile = join(root, "key");
-const script: Script = { flagged: [{ refusal: "cyber" }] };
+const script: Script = { flagged: [{ refusal: "cyber" }], unserved: [{ unserved: true }] };
 const log: Record<string, unknown>[] = [];
 const server = createServer(stubHandler(() => script, (e) => log.push(e)));
 let baseUrl = "";
@@ -39,15 +40,15 @@ afterAll(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-/** One Sonnet session whose first request the classifier flags: what it sent the model, and what it reported. */
-async function flagged(label: string, settings: Settings): Promise<{ models: string[]; messages: SDKMessage[] }> {
+/** One Sonnet session on a scripted case: which models it asked, and what it reported. */
+async function session(name: keyof typeof script, label: string, settings: Settings): Promise<{ models: string[]; messages: SDKMessage[] }> {
   const config = join(root, label);
   mkdirSync(config);
   const from = log.length;
   const messages: SDKMessage[] = [];
   try {
     for await (const m of query({
-      prompt: "[case:flagged] Review the change.",
+      prompt: `[case:${name}] Review the change.`,
       options: {
         cwd: root,
         settingSources: [],
@@ -64,30 +65,42 @@ async function flagged(label: string, settings: Settings): Promise<{ models: str
       },
     })) messages.push(m);
   } catch {
-    // The SDK throws on the error result a refusal ends with; the messages before it are the evidence.
+    // The SDK throws on the error result such a session ends with; the messages before it are the evidence.
   }
-  const models = log.slice(from).filter((e) => e["case"] === "flagged").map((e) => String(e["model"]));
+  const models = log.slice(from).filter((e) => e["case"] === name).map((e) => String(e["model"]));
   return { models: [...new Set(models)], messages };
+}
+
+/** The settings a factory session on the host carries. */
+function factorySettings(): Settings {
+  const home = factoryHome({ FACTORY_HOME: join(root, "home") });
+  ensureHome(home);
+  return sessionSettings({ home, taskId: "T-0001", release, validator, keyFile }, release);
 }
 
 const notice = (messages: SDKMessage[], subtype: string): SDKMessage | undefined => messages.find((m) => m.type === "system" && m.subtype === subtype);
 
 describe("a request the classifier flags, on the pinned CLI", () => {
   it("is re-run on a model the factory does not pin, by default", async () => {
-    const { models, messages } = await flagged("default", {});
+    const { models, messages } = await session("flagged", "default", {});
     expect(models[0]).toBe(sonnet);
     expect(models.some((m) => !Object.values(pins).includes(m))).toBe(true);
     expect(notice(messages, "model_refusal_fallback")).toMatchObject({ original_model: sonnet, api_refusal_category: "cyber" });
   }, 120_000);
 
   it("ends a factory session as a refusal on its pinned model", async () => {
-    const home = factoryHome({ FACTORY_HOME: join(root, "home") });
-    ensureHome(home);
-    const settings = sessionSettings({ home, taskId: "T-0001", release, validator, keyFile }, release);
-    const { models, messages } = await flagged("factory", settings);
+    const { models, messages } = await session("flagged", "factory", factorySettings());
     expect(models).toEqual([sonnet]);
     expect(notice(messages, "model_refusal_fallback")).toBeUndefined();
     expect(notice(messages, "model_refusal_no_fallback")).toMatchObject({ original_model: sonnet, api_refusal_category: "cyber" });
     expect(messages.find((m) => m.type === "result")).toMatchObject({ is_error: true, stop_reason: "refusal" });
   }, 120_000);
+});
+
+describe("a pinned model the endpoint does not serve, on the pinned CLI", () => {
+  it("ends a factory session with an error, and no other model is asked", async () => {
+    const { models, messages } = await session("unserved", "unserved", factorySettings());
+    expect(models).toEqual([sonnet]);
+    expect(messages.find((m) => m.type === "result")).toMatchObject({ is_error: true });
+  }, 300_000);
 });
