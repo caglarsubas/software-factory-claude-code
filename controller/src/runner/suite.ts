@@ -158,6 +158,8 @@ export function stubLog(w: World, name: string): Record<string, unknown>[] {
 
 export interface CaseOptions {
   protected?: string[];
+  /** What the case may write in the worktree, as a spec's scope; default: nothing. */
+  scope?: { include: string[]; exclude: string[] };
   /** The host command the broker runs when the session's Stop hook asks; default: a pass. */
   preflight?: string[];
   /** Changes the prepared options (e.g. drop the in-process guard to test the managed layer alone). */
@@ -182,7 +184,7 @@ export async function runCase(w: World, name: string, o: CaseOptions = {}, valid
     stage: "build", agent: "builder", label: name, cwd: w.worktree,
     prompt: `[case:${name}] Run the scripted case.`,
     extraDirs: [w.taskDir],
-    guard: { worktree: w.worktree, task_dir: w.taskDir, protected_paths: o.protected ?? [], scope: null, writable_task_files: ["build-report.md"], secret_paths: [], readable_roots: [] },
+    guard: { worktree: w.worktree, task_dir: w.taskDir, protected_paths: o.protected ?? [], scope: o.scope ?? null, writable_task_files: ["build-report.md"], secret_paths: [], readable_roots: [] },
     budgetUsd: o.budgetUsd ?? 1,
     preflight: { argv: o.preflight ?? ["true"], timeout_ms: 60_000 },
   };

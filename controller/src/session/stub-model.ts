@@ -3,9 +3,9 @@
 // answers from a script. It is stateless: the prompt names a case (`[case:<name>]`), and the
 // number of assistant turns already in the conversation picks the case's next turn, so a
 // retried request gets the same answer. Requests that carry no tools (the CLI's side calls)
-// get a short text answer. A turn can also be a safety classifier's refusal. Any other route is
-// refused and logged, so a call the suite did not expect shows up as a failure rather than
-// passing silently.
+// get a short text answer. A turn can also be a safety classifier's refusal, or the endpoint's
+// answer for a model it does not serve. Any other route is refused and logged, so a call the
+// suite did not expect shows up as a failure rather than passing silently.
 //
 // Every logged request also names which watched strings appear anywhere in its body, so a
 // suite can show that text planted in a target (an instruction file, say) never reached a model.
@@ -26,8 +26,8 @@ export interface StubUsage {
   cache_creation_input_tokens?: number;
 }
 
-/** A refusal names the classifier's category (`cyber`, `bio`), or null for none. */
-export type Turn = ({ text: string } | { tool: string; input: Record<string, unknown> } | { refusal: string | null }) & { usage?: StubUsage };
+/** A refusal names the classifier's category (`cyber`, `bio`), or null for none; `unserved` answers as an endpoint without the requested model does. */
+export type Turn = ({ text: string } | { tool: string; input: Record<string, unknown> } | { refusal: string | null } | { unserved: true }) & { usage?: StubUsage };
 export type Script = Record<string, Turn[]>;
 
 interface Block {
@@ -89,6 +89,10 @@ function stream(res: ServerResponse, events: Record<string, unknown>[]): void {
 function answer(res: ServerResponse, req: Request, turn: Turn, id: string): void {
   const usage = { input_tokens: turn.usage?.input_tokens ?? 10, output_tokens: 1, cache_read_input_tokens: turn.usage?.cache_read_input_tokens ?? 0, cache_creation_input_tokens: turn.usage?.cache_creation_input_tokens ?? 0 };
   const output = turn.usage?.output_tokens ?? 5;
+  if ("unserved" in turn) {
+    res.writeHead(404, { "content-type": "application/json" }).end(JSON.stringify({ type: "error", error: { type: "not_found_error", message: `model: ${req.model ?? ""}` } }));
+    return;
+  }
   const message = { id, type: "message", role: "assistant", model: req.model ?? "stub", content: [] as unknown[], stop_reason: null, stop_sequence: null, usage };
   if ("refusal" in turn) {
     // No content: the stream ends with stop_reason "refusal", and the category when there is one.
