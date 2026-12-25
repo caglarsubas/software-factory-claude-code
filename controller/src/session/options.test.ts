@@ -67,3 +67,11 @@ describe("the models a session runs on", () => {
     expect(sessionSettings(inputs, release)).toMatchObject(m);
   });
 });
+
+describe("the in-process guard", () => {
+  it("fails closed, and the settings it stands beside are on the CLI's command line", () => {
+    const { options } = prepareSession({ ...inputs, taskId: "T-0002" }, spec);
+    expect(options.hooks?.PreToolUse?.map((m) => [m.matcher, m.onFailure])).toEqual([["*", "block"]]);
+    expect(options.settingsDelivery).toBe("argv");
+  });
+});

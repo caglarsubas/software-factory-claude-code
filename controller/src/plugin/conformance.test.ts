@@ -100,6 +100,7 @@ describe("hooks.json", () => {
     type: string;
     command: string;
     timeout?: number;
+    onFailure?: string;
   }
   const hooks = (JSON.parse(readFileSync(join(PLUGIN_DIR, "hooks/hooks.json"), "utf8")) as { hooks: Record<string, { hooks: HookEntry[] }[]> }).hooks;
   const commands = Object.entries(hooks).flatMap(([event, groups]) => groups.flatMap((g) => g.hooks.map((h) => ({ event, command: h.command }))));
@@ -126,6 +127,11 @@ describe("hooks.json", () => {
     const timeouts = Object.values(hooks).flatMap((groups) => groups.flatMap((g) => g.hooks.filter((h) => scriptOf(h.command) === "require-gates").map((h) => h.timeout ?? 60)));
     expect(timeouts).toHaveLength(2);
     for (const seconds of timeouts) expect(seconds * 1000).toBeGreaterThan(longest);
+  });
+
+  it("fails the guard closed: a call its hook cannot judge in time is refused", () => {
+    const guards = Object.values(hooks).flatMap((groups) => groups.flatMap((g) => g.hooks.filter((h) => scriptOf(h.command) === "guard")));
+    expect(guards.map((h) => h.onFailure)).toEqual(["block"]);
   });
 
   it("exits 2 on any error in every hook except the observing ledger", () => {

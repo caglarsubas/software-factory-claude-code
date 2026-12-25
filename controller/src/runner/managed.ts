@@ -27,6 +27,8 @@ interface HookCommand {
   type: "command";
   command: string;
   timeout?: number;
+  /** "block": a hook that times out or cannot start refuses the action; by default the action goes ahead. */
+  onFailure?: "continue" | "block";
 }
 
 type HookConfig = Record<string, { matcher?: string; hooks: HookCommand[] }[]>;

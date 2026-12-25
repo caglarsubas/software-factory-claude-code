@@ -81,7 +81,8 @@
           {
             "type": "command",
             "command": "node --disable-warning=ExperimentalWarning \"/opt/software-factory/hooks/guard.ts\" || exit 2",
-            "timeout": 15
+            "timeout": 15,
+            "onFailure": "block"
           }
         ]
       }
