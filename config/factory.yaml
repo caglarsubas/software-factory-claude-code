@@ -1,7 +1,7 @@
 # Operational configuration. Model IDs are pinned here and in the runner image only;
 # agent files use aliases. Changing a pin goes through the eval-replay gate (P3-01).
 schema_version: 1
-claude_code: {version: 2.1.306, agent_sdk: 0.3.306, minimum: 2.1.271}
+claude_code: {version: 2.1.352, agent_sdk: 0.3.352, minimum: 2.1.271}
 concurrency: {max_tasks: 2}
 model_pins:
   opus: claude-opus-5-5
@@ -25,7 +25,7 @@ retention_days: {bundles: 180, transcripts: 30, otel: 30}
 # Sonnet 5.5's cache reads are priced at 10% of input although §11 says 5%: the meter takes the
 # higher figure, so metered cost never undercounts.
 prices:
-  as_of: 2026-10-09
+  as_of: 2026-12-25
   cache_write: {5m: 1.25, 1h: 2}
   models:
     claude-opus-5-5: {input: 4, output: 20, cache_read: 0.2}

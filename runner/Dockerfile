@@ -21,16 +21,16 @@ FROM node:24.21.0-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a087
 FROM python:3.14.8-slim-trixie@sha256:f85c5697265c178cc6887276c55fe16cf3d14ca35c3df6a5eab3b360534a55d2 AS base
 
 FROM base AS downloads-amd64
-ADD --checksum=sha256:60f6a3b611f06c0561933bdbc66e7288a172bffcd76f02c221ad6f3ac866f440 \
-    https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk-linux-x64/-/claude-agent-sdk-linux-x64-0.3.306.tgz /dl/claude.tgz
-ENV CLAUDE_SHA256=520bc6c1f40af466bd03a278b5ae1af1a2938bc7de5b9e5cb15526da20d71cfe
+ADD --checksum=sha256:f6e44de55216e6d3022890f59a0e61a056ffd6020551f9e635095f23760d9f33 \
+    https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk-linux-x64/-/claude-agent-sdk-linux-x64-0.3.352.tgz /dl/claude.tgz
+ENV CLAUDE_SHA256=8bc94a846d365351c589c3e249b3c15de0f4fa7b17e32b903ad137d9cfdfa2fa
 ADD --checksum=sha256:23f02075b652bb1df64178cfae41b5caf160822e720e2663568f3f5d63bc52c0 \
     https://github.com/astral-sh/uv/releases/download/0.12.21/uv-x86_64-unknown-linux-gnu.tar.gz /dl/uv.tar.gz
 
 FROM base AS downloads-arm64
-ADD --checksum=sha256:f788551166758d3ae3b9d7422426ff6eabf59e14aefcd714c4cf4bcda0170a2c \
-    https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk-linux-arm64/-/claude-agent-sdk-linux-arm64-0.3.306.tgz /dl/claude.tgz
-ENV CLAUDE_SHA256=77d257d5e8b8730ec61d5a4992a8eb65550aaf9589f464988aa1a9684338d801
+ADD --checksum=sha256:f96027d9373e38fbabdfbf8f60a15d603cc5f7385e4b47bf7d6f24ea222d7163 \
+    https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk-linux-arm64/-/claude-agent-sdk-linux-arm64-0.3.352.tgz /dl/claude.tgz
+ENV CLAUDE_SHA256=c8cb45c2b0d99c8ff8c8d5c82bee3164a367da500de74635afb656278edf8588
 ADD --checksum=sha256:030b69227b40af8c1981b7301793dc66e71ed3c796ea8688209dd268bd91ec51 \
     https://github.com/astral-sh/uv/releases/download/0.12.21/uv-aarch64-unknown-linux-gnu.tar.gz /dl/uv.tar.gz
 
