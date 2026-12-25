@@ -99,7 +99,9 @@ The development work continues in Claude Code on the operator's Mac, in their ch
   - **Live, attended, on `v0.30.1`:** T-0024 in the runner container (#107; What comes next, item 2) and T-0020 on the host, the attended host run (#108; Waiting on the operator, items 2 and 3).
 - **The second pin move (2026-12-25):** 2.1.352 / 0.3.352 in `v0.31.0`, by the operator's decision of that day, before the freeze. The same release makes the guard fail closed when it times out or throws. STATUS's platform log has the §11 re-check.
 - **No factory work landed between 2026-11-21 and 2026-12-25.** The scheduled evals ran on: 24 of 25 nightly runs passed, and the failure (2026-11-27) was the runner machine's package server refusing a download, before the smoke task started.
-- **Freeze:** §5's dates have passed, the freeze (Nov 27) and G2 (Dec 18), with G2's window never opened. `v0.31.0` becomes the frozen release once its live check passes (What comes next, item 4). ROADMAP is not edited: an ADR records the new dates.
+- **Freeze:** the core is frozen at `v0.31.0` from 2026-12-25, and G2 is due on Monday, 2027-01-04, its evidence window open from 2027-01-01 at the earliest ([ADR 0004](adr/0004-freeze-and-g2-dates.md)). Until G2 is signed only documentation changes; a defect that blocks G2 is fixed in a new release, and the sample starts again on it.
+- **The live check of `v0.31.0`** passed on 2026-12-25: T-0025 (R1, `ts-mini`, in the runner container), every stage and gate in one round, no denial, merged by the App ($0.43). STATUS's platform log has the numbers.
+- **GitHub blocks `pull_request_target` on public repositories by default,** which stopped `policy-check` on T-0025's PR. The operator added an Actions policy that allows it for `policy-check.yml` alone on both fixtures (operator guide, Footprint). `ts-mini`'s is proven by T-0025; `py-mini`'s has not run yet.
 
 ## P2-13, the code graph in shadow mode (2026-10-23)
 
@@ -131,7 +133,7 @@ Two PRs, each a release, on the same branch, restarted from `main` after each me
 
 ## Waiting on the operator
 
-Every release up to `v0.30.1` is tagged and published; the operator's home has `v0.30.1` installed and pinned since 2026-11-17 (STATUS's Factory release row).
+Every release up to `v0.31.0` is tagged and published; the operator's home has `v0.31.0` installed and pinned since 2026-12-25 (STATUS's Factory release row).
 
 - **Tagging is no longer the operator's step:** the `release` workflow tags and publishes a version when its bump merges (operator guide, Releases).
 - **The backfill is done:** `v0.20.0` to `v0.25.0`, merged before the workflow existed, were tagged and published by running it by hand with each merge commit.
@@ -140,14 +142,14 @@ Every release up to `v0.30.1` is tagged and published; the operator's home has `
 - **Manual eval runs:** `gh` on this Mac signs in with a fine-grained token that can push workflow files but cannot start a workflow (no Actions: write), so `gh workflow run` returns 403. The operator starts a manual `factory-evals` run from the repository's Actions tab, or adds Actions: Read and write to that token. A manual run costs about $1.90 for the visible and holdout suites, plus up to $1.50 for the smoke task.
 - **The operator's Mac:** a local session (the Claude Desktop app, or `claude remote-control` in their checkout) can run what needs their machine: `doctor`, live tasks and the mirror reset. The operator-only commands still refuse inside any Claude Code session.
 
-1. **Retention:** `doctor` warned on 2026-11-19 of 15 finished tasks past retention (`factoryctl prune`, operator-only) and 4 unfinished ones past it, to cancel or resume: T-0002 and T-0004 (`RECEIVED`), T-0005 and T-0006 (`NEEDS_HUMAN` at the merge gate).
+1. **Retention:** `doctor` warned on 2026-12-25 of 20 finished tasks past retention (`factoryctl prune`, operator-only, and not before G2 is signed) and 4 unfinished ones past it, to cancel or resume: T-0002 and T-0004 (`RECEIVED`), T-0005 and T-0006 (`NEEDS_HUMAN` at the merge gate).
 2. **T-0020** is done (2026-11-19): it ran as the attended host run (item 3), and the operator merged [py-mini PR 7](https://github.com/caglarsubas/factory-fixture-py-mini/pull/7). Its issue stays open, as factory PRs carry no closing keyword; closing it is the operator's call.
 3. **The attended host run** is done (2026-11-19, `v0.30.1`), the first check on macOS of `v0.18.0`'s sandbox rule that keeps a session's commands out of its config directory. T-0020 (R0, `py-mini`) ran with `factoryctl run T-0020 --attach`, without `--runner container`.
    - **The sandbox:** all 7 sessions started and succeeded, and none had a tool error; the builder's 4 Bash calls all ran. Its `claude/dev-mods` stayed empty, and `doctor` found the installed release intact after the run.
    - **Not exercised:** no command aimed at a protected path, so the run shows that the rule lets sessions work on macOS, not that it refuses a write there.
    - **The merge gate:** the approver passed it to a human at R0, as the README example's doctest had not been run. Run offline in the runner image on the candidate commit, the doctest passed (9 examples, 0 failures). The operator approved the head commit, `policy-check` passed on a re-run, the operator merged it, and `factoryctl resume` ended it `DONE` ($0.47).
 4. **The runner's route to the registries on this Mac** is done (2026-11-15). The router (`192.168.0.1`, the Mac's only resolver) answers every DNS query with fake-IP addresses in `198.18.0.0/15` and cannot be changed, and `FACTORY_EGRESS_UPSTREAM` does not help. So `v0.30.0` (#95) added the opt-in `FACTORY_EGRESS_FAKE_IP`: the operator's `~/.zshrc` sets it to `198.18.0.0/15`, and `doctor`'s `registry route` check is `ok`. With it, the runner suite's online case passes on this Mac. A shell that runs `factoryctl` or `serve` without it gets a `doctor` warning, and its runner sessions reach no registry.
-5. **Before the G2 sample:** reset both fixture mirrors to the frozen release. `v0.15.0` changed both fixture bases, and `ts-mini`'s mirror also carries the merges of T-0016, T-0017, T-0022, T-0023 and T-0024, and `py-mini`'s those of T-0018, T-0019 and T-0020. A task whose change is already merged stops at the spec gate, as T-0021 did. Use `node scripts/mirror-fixture.ts NAME --footprint --factory-ref TAG --push --reset --rulesets`.
+5. **Before the G2 sample:** reset both fixture mirrors to the frozen release. `v0.15.0` changed both fixture bases, and `ts-mini`'s mirror also carries the merges of T-0016, T-0017, T-0022, T-0023, T-0024 and T-0025, and `py-mini`'s those of T-0018, T-0019 and T-0020. A task whose change is already merged stops at the spec gate, as T-0021 did. Use `node scripts/mirror-fixture.ts NAME --footprint --factory-ref TAG --push --reset --rulesets`.
 
 ## What comes next
 
@@ -166,7 +168,7 @@ Every release up to `v0.30.1` is tagged and published; the operator's home has `
    - **Sandbox mount points:** in the builder's sandbox, `git status` lists dotfiles the sandbox protects (`.bashrc`, `.gitconfig`, `.mcp.json` and others) as untracked, most likely its mount points for them. None reached the candidate, which carried only the task's two files.
 3. **Parallel items:** P2-10, P2-11, P2-13 and P2-14 are done; P2-12 stays stopped.
 4. **The freeze and G2.**
-   - `v0.31.0` is the candidate. After its merge: check the eval run it starts, the operator installs it, and one attended `ts-mini` task in the runner container (about $0.50, ask first) checks the new pin live. If that passes, it is the frozen release: record the freeze and the new G2 date, which the operator sets, in an ADR.
+   - `v0.31.0` is the frozen release, installed and checked live (Where the work stands). On or after 2027-01-01 the operator resets both fixture mirrors to it (Waiting on the operator, item 5). Check the month's API limit first, and that no fixture PR is open. Each `py-mini` PR needs `policy-check` to run; the first one shows whether its Actions policy works.
    - The operator then runs the G2 procedure in the operator guide's Gate G2 section:
      - `gate G2 --begin`;
      - the 15-attempt sample;

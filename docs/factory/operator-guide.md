@@ -421,6 +421,12 @@ From `v0.11.0` (P2-05b) a target's footprint makes these checks binding. It is r
 - **Rulesets:**
   - `factory-main` requires a PR, squash merges, and the `gates` and `policy-check` checks from GitHub Actions on the default branch.
   - `factory-branches` lets only the repository's admins create, update or delete branches outside `factory/**`, so the App can push only its own branches.
+- **An Actions policy, on a public target.** GitHub [blocks `pull_request_target` on public repositories by default](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target), and `policy-check` then ends as a startup failure, so no factory PR can merge. Private targets are not affected. No command sets or checks this policy; you add it once, under Settings, Actions, Policies:
+  1. Set the enforcement status to Active.
+  2. Target only `.github/workflows/policy-check.yml`. Left on all workflows, the policy would block `gates`.
+  3. Restrict events: deselect all, then add only `pull_request_target`. Leave the actor and lockfile rules off.
+
+  To re-run `policy-check` on an open PR, add and remove a label.
 
 Both workflows run the release by its commit, never by a tag that could move. Changing `.factory/` or `.github/` is R3, and the guard keeps every session out of both.
 
