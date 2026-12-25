@@ -16,9 +16,9 @@
 # caches at the task's own cache directory (controller/src/session/env.ts).
 ARG TARGETARCH
 
-FROM node:24.21.0-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66 AS node
+FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS node
 
-FROM python:3.14.8-slim-trixie@sha256:f85c5697265c178cc6887276c55fe16cf3d14ca35c3df6a5eab3b360534a55d2 AS base
+FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS base
 
 FROM base AS downloads-amd64
 ADD --checksum=sha256:f6e44de55216e6d3022890f59a0e61a056ffd6020551f9e635095f23760d9f33 \
