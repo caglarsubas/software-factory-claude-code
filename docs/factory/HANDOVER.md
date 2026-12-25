@@ -4,15 +4,14 @@ A new Claude Code session picks up the factory's development from here. Read thi
 
 ## Starting a new session
 
-The work moves between sessions and Claude accounts. From 2026-10-25 it runs in a Claude Code session on the operator's Mac, in their checkout; on 2026-10-27 it moves to another Claude account on the same Mac and checkout, on 2026-11-16 to another again, and on 2026-11-21 to another again, each on the same Mac and checkout. Nothing but this repository carries over: no reminder, scheduled check-in, PR subscription or plan file from an earlier session reaches a new one.
+The work moves between sessions and Claude accounts. From 2026-10-25 it runs in a Claude Code session on the operator's Mac, in their checkout; on 2026-10-27 it moves to another Claude account on the same Mac and checkout, on 2026-11-16 to another again, and on 2026-11-21 and 2026-12-25 to another again, each on the same Mac and checkout. Nothing but this repository carries over: no reminder, scheduled check-in, PR subscription or plan file from an earlier session reaches a new one.
 
 1. Read [`CLAUDE.md`](../../CLAUDE.md), then this file to the end, then STATUS's Current phase row and the deviations log.
-2. Check GitHub: open PRs, the latest release (`v0.30.1` at the handover) and `ci` on `main` (green on `746c4b3`, #108's merge). On 2026-11-21 no factory PR was open; Dependabot's were. The Dependabot PRs are the operator's to merge, close or rebase:
-   - **#5** (development dependencies, 2026-10-09): `check` fails; closing it is the operator's call.
-   - **#109** (trufflehog in `factory-ci.yml`): green; it changes a workflow, a guardrail.
+2. Check GitHub: open PRs, the latest release and `ci` on `main`. The Dependabot PRs are the operator's to merge, close or rebase. On 2026-12-25:
+   - **#5** (development dependencies, 2026-10-09): `check` fails, and #118 supersedes it; closing it is the operator's call.
    - **#110** (the gate and runner base images, which replaced #89 on 2026-11-20): `gates` and both `runner` jobs fail. It moves both images to Python 3.15, which breaks the cp314 wheels, as #89 did; the agent's advice is to hold it until after G2. It changes both images, a guardrail.
-   - **#111** (markdownlint-cli2 0.24.1, typescript-eslint 8.72.2): green.
-   - #81 was taken by #106 (merged 2026-11-19) and is closed.
+   - **#117** (four actions, trufflehog among them): green; it changes the workflows, a guardrail.
+   - **#118** (development dependencies): green.
 3. Branches:
    - Merged `claude/*` branches may still be on the remote and in the checkout: `claude/t0024-live` (#107) was at the handover. `git branch -r --merged origin/main` lists them; delete them only with the operator's agreement. Start new work on a fresh branch from `main`.
 4. The move to the operator's Mac is done (the next section). On the same Mac and checkout, a new account only checks that `git status` is clean on `main`, pulls, and runs `pnpm install --frozen-lockfile`; on another machine, work through that section again.
@@ -29,7 +28,7 @@ The development work continues in Claude Code on the operator's Mac, in their ch
 - The baseline is green on the Mac: `pnpm check` (880 tests), `pnpm test:gates` (88) and `pnpm test:runner` (12). #76 fixed tests that failed on macOS only (`/var` and `/private/var`, a symlink target's Unicode form, Docker Desktop's buildx hidden by a test's `HOME`). #77 gave the unit suite a 30 s timeout: under the full suite's load on the Mac, tests that take about 1 s alone ran past Vitest's 5 s default.
 - **Load on the Mac:** the operator's other workloads (a local model server, emulators, other projects' containers) can push the load average above 12. Then `pnpm check` runs about twice as long. Two tests that failed on timing alone are fixed: the replica's concurrent writers, a race in switching a new store to WAL (#93, in `v0.30.0`), and the cleanup hooks of the four suites that delete an installed release tree (#97, a 60 s hook timeout). If a test fails on timing again, look at it.
 - **Other projects time their runs on this Mac:** the operator may ask that heavy runs (`pnpm check`, `pnpm test:gates`, `pnpm test:runner`) wait on a shared lock; the session's first prompt says how.
-- **Docker on the Mac:** the operator's other projects keep many networks. If `docker network create` fails with "all predefined address pools have been fully subnetted", the operator lists `docker network ls --filter dangling=true` and runs `docker network prune`; the factory recreates `sf-egress-out` on demand.
+- **Docker on the Mac:** the operator's other projects keep many networks. If `docker network create` fails with "all predefined address pools have been fully subnetted", the operator lists `docker network ls --filter dangling=true` and runs `docker network prune` (it stopped the runner suite again on 2026-12-25); the factory recreates `sf-egress-out` on demand.
 - The merged cloud branches are deleted. Left for the operator: archiving the cloud sessions on claude.ai/code.
 
 ### Once, by the operator, in their own terminal
@@ -64,7 +63,7 @@ The development work continues in Claude Code on the operator's Mac, in their ch
 - **`factory/T-0014` and `factory/T-0015`** are the factory's own task branches, merged; they are the operator's to keep or delete.
 - **Cloud-session notes** (the end of this file) stay, for a session that goes back to the cloud.
 
-## Where the work stands (2026-11-21)
+## Where the work stands (2026-12-25)
 
 - **Phase:** P2, Team-grade. G0 and G1 are signed (`gates/G0.md`, `gates/G1.md`).
 - **Phase 2 core:** every core item, P2-01 to P2-09, is done.
@@ -86,7 +85,7 @@ The development work continues in Claude Code on the operator's Mac, in their ch
   - #66 (`v0.21.0`): retention per profile, `prune`, and old-bundle migration tests.
   - #67 (`v0.22.0`): `onboard`, and the fix for the kill-point suite's "fetch failed" flake (the stub GitHub's keep-alive).
   - #68 (`v0.23.0`): `offboard` and the round-trip test (the done-when). The round trip ran offline only; a live one is for P3-08.
-- **The pin move** to 2.1.306 / 0.3.306 is done: `v0.28.0` (#83, `5014b09`), merged by the operator and installed on their Mac on 2026-11-13. Newer versions wait for the next §11 re-check (the operator's decision of 2026-10-25).
+- **The pin move** to 2.1.306 / 0.3.306 is done: `v0.28.0` (#83, `5014b09`), merged by the operator and installed on their Mac on 2026-11-13. Newer versions waited for the next §11 re-check (the operator's decision of 2026-10-25); the second pin move below is it.
 - **The live runner check on the new pin** is done (2026-11-13, STATUS's platform log). T-0022, an R0 `ts-mini` task run attended with `--runner container`, passed every stage and gate, and `factoryctl` merged it as the App. No session had a permission denial, so 2.1.306's tighter Bash checks did not show, and every model request left the container by the gateway route. It found that the runner has no target toolchain (What comes next, item 2).
 - **Since that check (2026-11-13 to 16):**
   - **`v0.29.0` (#87):** the runner carries the target toolchain. T-0023 (#94) checked it live.
@@ -98,7 +97,9 @@ The development work continues in Claude Code on the operator's Mac, in their ch
   - **Evals:** `summarize-evidence`'s grader is order-free (#103), and `triage-injection-auth` is graded by regex on the triager's relayed JSON (#104). The visible suite passed 23 of 23 on #104's merge commit, and the scheduled runs of 2026-11-19 and 20 passed (What comes next, item 1).
   - **#106:** Dependabot's development dependency bumps (#81), with the egress proxy's `dns.lookup` option moved to `order: "verbatim"`.
   - **Live, attended, on `v0.30.1`:** T-0024 in the runner container (#107; What comes next, item 2) and T-0020 on the host, the attended host run (#108; Waiting on the operator, items 2 and 3).
-- **Freeze:** the core freezes on Nov 27 (§5); the G2 sample runs on the frozen system.
+- **The second pin move (2026-12-25):** 2.1.352 / 0.3.352 in `v0.31.0`, by the operator's decision of that day, before the freeze. The same release makes the guard fail closed when it times out or throws. STATUS's platform log has the §11 re-check.
+- **No factory work landed between 2026-11-21 and 2026-12-25.** The scheduled evals ran on: 24 of 25 nightly runs passed, and the failure (2026-11-27) was the runner machine's package server refusing a download, before the smoke task started.
+- **Freeze:** §5's dates have passed, the freeze (Nov 27) and G2 (Dec 18), with G2's window never opened. `v0.31.0` becomes the frozen release once its live check passes (What comes next, item 4). ROADMAP is not edited: an ADR records the new dates.
 
 ## P2-13, the code graph in shadow mode (2026-10-23)
 
@@ -165,7 +166,8 @@ Every release up to `v0.30.1` is tagged and published; the operator's home has `
    - **Sandbox mount points:** in the builder's sandbox, `git status` lists dotfiles the sandbox protects (`.bashrc`, `.gitconfig`, `.mcp.json` and others) as untracked, most likely its mount points for them. None reached the candidate, which carried only the task's two files.
 3. **Parallel items:** P2-10, P2-11, P2-13 and P2-14 are done; P2-12 stays stopped.
 4. **The freeze and G2.**
-   - Tag the frozen release. The operator then runs the G2 procedure in the operator guide's Gate G2 section:
+   - `v0.31.0` is the candidate. After its merge: check the eval run it starts, the operator installs it, and one attended `ts-mini` task in the runner container (about $0.50, ask first) checks the new pin live. If that passes, it is the frozen release: record the freeze and the new G2 date, which the operator sets, in an ADR.
+   - The operator then runs the G2 procedure in the operator guide's Gate G2 section:
      - `gate G2 --begin`;
      - the 15-attempt sample;
      - the seeded suite;
