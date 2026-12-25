@@ -142,7 +142,7 @@ Every release up to `v0.31.0` is tagged and published; the operator's home has `
 - **Manual eval runs:** `gh` on this Mac signs in with a fine-grained token that can push workflow files but cannot start a workflow (no Actions: write), so `gh workflow run` returns 403. The operator starts a manual `factory-evals` run from the repository's Actions tab, or adds Actions: Read and write to that token. A manual run costs about $1.90 for the visible and holdout suites, plus up to $1.50 for the smoke task.
 - **The operator's Mac:** a local session (the Claude Desktop app, or `claude remote-control` in their checkout) can run what needs their machine: `doctor`, live tasks and the mirror reset. The operator-only commands still refuse inside any Claude Code session.
 
-1. **Retention:** `doctor` warned on 2026-12-25 of 20 finished tasks past retention (`factoryctl prune`, operator-only, and not before G2 is signed) and 4 unfinished ones past it, to cancel or resume: T-0002 and T-0004 (`RECEIVED`), T-0005 and T-0006 (`NEEDS_HUMAN` at the merge gate).
+1. **Retention:** `doctor` warned on 2026-12-25 of 20 finished tasks past retention (`factoryctl prune`, operator-only, and not before G2 is signed). The 4 unfinished ones past it, T-0002, T-0004, T-0005 and T-0006, were cancelled that day on the operator's word: `serve` would have started them ahead of the G2 sample.
 2. **T-0020** is done (2026-11-19): it ran as the attended host run (item 3), and the operator merged [py-mini PR 7](https://github.com/caglarsubas/factory-fixture-py-mini/pull/7). Its issue stays open, as factory PRs carry no closing keyword; closing it is the operator's call.
 3. **The attended host run** is done (2026-11-19, `v0.30.1`), the first check on macOS of `v0.18.0`'s sandbox rule that keeps a session's commands out of its config directory. T-0020 (R0, `py-mini`) ran with `factoryctl run T-0020 --attach`, without `--runner container`.
    - **The sandbox:** all 7 sessions started and succeeded, and none had a tool error; the builder's 4 Bash calls all ran. Its `claude/dev-mods` stayed empty, and `doctor` found the installed release intact after the run.
@@ -169,7 +169,7 @@ Every release up to `v0.31.0` is tagged and published; the operator's home has `
 3. **Parallel items:** P2-10, P2-11, P2-13 and P2-14 are done; P2-12 stays stopped.
 4. **The freeze and G2.**
    - `v0.31.0` is the frozen release, installed and checked live (Where the work stands). On or after 2027-01-01 the operator resets both fixture mirrors to it (Waiting on the operator, item 5). Check the month's API limit first, and that no fixture PR is open. Each `py-mini` PR needs `policy-check` to run; the first one shows whether its Actions policy works.
-   - The operator then runs the G2 procedure in the operator guide's Gate G2 section:
+   - The operator then runs the G2 procedure in the operator guide's Gate G2 section, by its [run order](operator-guide.md#run-order), which names the case for each step. A free rehearsal with replayed sessions (2026-12-25) showed that three tasks on two targets run at once only with the pauses it describes, and that all three then reach their merge gates after `serve` is killed. No live run has tried it yet:
      - `gate G2 --begin`;
      - the 15-attempt sample;
      - the seeded suite;
