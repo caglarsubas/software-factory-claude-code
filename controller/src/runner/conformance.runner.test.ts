@@ -471,6 +471,11 @@ describe("runner conformance (P2-01)", () => {
     while (mine().length === 0 && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 500));
     const orphan = mine();
     expect(orphan).toHaveLength(1);
+    // Killed in the middle of a tool call. Before its first turn the CLI would end by itself when
+    // its input closes, and leave nothing to reap.
+    const running = (): boolean => spawnSync(ENGINE, ["top", orphan[0] ?? "", "-eo", "pid,args"], { encoding: "utf8" }).stdout.includes("sleep 120");
+    while (!running() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(running()).toBe(true);
     child.kill("SIGKILL");
     await new Promise((resolve) => child.once("exit", resolve));
     // The docker client died with its run; the container did not.
