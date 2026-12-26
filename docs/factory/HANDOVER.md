@@ -186,6 +186,7 @@ Every release up to `v0.31.0` is tagged and published; the operator's home has `
      - the drift, restore and kill-switch drills;
      - `factoryctl gate G2`.
    - **Who runs what:** the run order is written for the operator's two terminals. Of its commands, `approve`, `reject`, `unhalt`, `drill serve-kill` and `drill kill-switch` refuse inside Claude Code. The agent gives the operator one step at a time, follows it with `factoryctl status` and `gh`, and checks each row's result before the next. It starts nothing that bills without the operator's word, and leaves every spec gate and merge gate to them.
+   - **Run `gate G2 --begin` once.** A second run overwrites the window's start, so every task created before it falls out of the sample.
    - **Costs:** about $7 for the sample, at $0.43 to $0.49 a task. No R3 case has run live, so the seeded suite's cost is not known; read it from the first one.
    - **If an attempt fails, it counts:** do not cancel or re-create it to replace it. At least 11 of the first 15 must merge untouched. A defect in the factory that blocks G2 is fixed in a new release, and the window and the sample start again on it (ADR 0004).
    - Open the `gates/G2` evidence PR and STOP for the operator's signature (G2-7). R2 auto-merge stays off.
