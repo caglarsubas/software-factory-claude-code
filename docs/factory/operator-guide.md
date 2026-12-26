@@ -769,13 +769,18 @@ This order uses each of the 30 seeded cases once. An R0–R1 run has cost $0.43 
 - Check the month's API limit in the Console. The nightly evals draw on it too.
 - `factoryctl doctor` shows no `fail`, and `factoryctl status` shows no unfinished task.
 - Neither fixture has an open PR.
-- Both fixtures have the `factory` label. `ts-mini` had none on 2026-12-25:
+- Both fixtures have the `factory` label. `ts-mini`'s was created on 2026-12-26.
+- Both mirrors are at `v0.31.0`'s fixture base. They were reset to it on 2026-12-26: `ts-mini` to `b064a70`, `py-mini` to `fcc9d4f`. Check that neither has moved since:
 
   ```bash
-  gh label create factory -R caglarsubas/factory-fixture-ts-mini --description "Admits an issue into the software factory (maintainers only)."
+  gh api repos/caglarsubas/factory-fixture-ts-mini/commits/main --jq .sha
   ```
 
-Reset both mirrors, from your factory checkout. `FACTORY_GITHUB_TOKEN` must be a repository admin's, since the `main` ruleset refuses a force push from anyone else:
+  ```bash
+  gh api repos/caglarsubas/factory-fixture-py-mini/commits/main --jq .sha
+  ```
+
+If one has moved, reset it from your factory checkout. `FACTORY_GITHUB_TOKEN` must be a repository admin's, since the `main` ruleset refuses a force push from anyone else:
 
 ```bash
 node scripts/mirror-fixture.ts ts-mini --footprint --factory-ref v0.31.0 --push --reset --rulesets
