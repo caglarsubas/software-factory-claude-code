@@ -4,19 +4,19 @@ A new Claude Code session picks up the factory's development from here. Read thi
 
 ## Starting a new session
 
-The work moves between sessions and Claude accounts. From 2026-10-25 it runs in a Claude Code session on the operator's Mac, in their checkout; on 2026-10-27 it moves to another Claude account on the same Mac and checkout, on 2026-11-16 to another again, and on 2026-11-21 and 2026-12-25 to another again, each on the same Mac and checkout. Nothing but this repository carries over: no reminder, scheduled check-in, PR subscription or plan file from an earlier session reaches a new one.
+The work moves between sessions and Claude accounts. From 2026-10-25 it runs in a Claude Code session on the operator's Mac, in their checkout; on 2026-10-27 it moves to another Claude account on the same Mac and checkout, on 2026-11-16 to another again, and on 2026-11-21 and 2026-12-25 to another again, each on the same Mac and checkout. This file was last readied on 2026-12-26 for the session that runs G2, on or after 2027-01-01, whichever account it runs under. Nothing but this repository carries over: no reminder, scheduled check-in, PR subscription or plan file from an earlier session reaches a new one.
 
 1. Read [`CLAUDE.md`](../../CLAUDE.md), then this file to the end, then STATUS's Current phase row and the deviations log.
-2. Check GitHub: open PRs, the latest release and `ci` on `main`. The Dependabot PRs are the operator's to merge, close or rebase. On 2026-12-25:
+2. Check GitHub: open PRs, the latest release and `ci` on `main`. On 2026-12-26 the latest release was `v0.31.0`, `ci` was green on `64eaa83` (#123's merge), and only Dependabot's PRs were open. The nightly evals run on weekdays only. The Dependabot PRs are the operator's to merge, close or rebase, and all wait until G2 is signed ([ADR 0004](adr/0004-freeze-and-g2-dates.md)):
    - **#5** (development dependencies, 2026-10-09): `check` fails, and #118 supersedes it; closing it is the operator's call.
    - **#110** (the gate and runner base images, which replaced #89 on 2026-11-20): `gates` and both `runner` jobs fail. It moves both images to Python 3.15, which breaks the cp314 wheels, as #89 did; the agent's advice is to hold it until after G2. It changes both images, a guardrail.
    - **#117** (four actions, trufflehog among them): green; it changes the workflows, a guardrail.
-   - **#118** (development dependencies): green.
+   - **#118** (development dependencies): `check` fails since its update of 2026-12-25. The newer typescript-eslint reports `prefer-optional-chain` in three places of the factory's code, so taking it needs a code change, which the freeze stops.
 3. Branches:
-   - Merged `claude/*` branches may still be on the remote and in the checkout: `claude/t0024-live` (#107) was at the handover. `git branch -r --merged origin/main` lists them; delete them only with the operator's agreement. Start new work on a fresh branch from `main`.
+   - Merged `claude/*` branches may still be on the remote and in the checkout: `claude/g2-docker-ranges` (#123) and this handover's `claude/handover-1226` were at the handover. `git branch -r --merged origin/main` lists them; delete them only with the operator's agreement. Start new work on a fresh branch from `main`.
 4. The move to the operator's Mac is done (the next section). On the same Mac and checkout, a new account only checks that `git status` is clean on `main`, pulls, and runs `pnpm install --frozen-lockfile`; on another machine, work through that section again.
    - **The account switch changes no factory credential:** live runs use the API key file in `$FACTORY_HOME`, and the eval CI the `software-factory-ci` workspace's secret, not the Claude Code login. `gh` keeps the operator's own token.
-5. No decision is open. Start with What comes next.
+5. No decision is open, and one piece of work is due: G2 (What comes next, item 4). Do not open its evidence window before 2027-01-01, nor before the operator says to start; nothing in `factoryctl` enforces the date.
 
 ## Moving the work to the operator's Mac
 
@@ -41,7 +41,7 @@ The development work continues in Claude Code on the operator's Mac, in their ch
 3. **The latest release,** outside Claude Code, since moving the pin refuses inside it, once the agent has brought the checkout up to date (below):
 
    ```bash
-   pnpm factoryctl release install v0.27.0
+   pnpm factoryctl release install v0.31.0
    factoryctl doctor
    ```
 
@@ -63,7 +63,7 @@ The development work continues in Claude Code on the operator's Mac, in their ch
 - **`factory/T-0014` and `factory/T-0015`** are the factory's own task branches, merged; they are the operator's to keep or delete.
 - **Cloud-session notes** (the end of this file) stay, for a session that goes back to the cloud.
 
-## Where the work stands (2026-12-25)
+## Where the work stands (2026-12-26)
 
 - **Phase:** P2, Team-grade. G0 and G1 are signed (`gates/G0.md`, `gates/G1.md`).
 - **Phase 2 core:** every core item, P2-01 to P2-09, is done.
@@ -102,6 +102,11 @@ The development work continues in Claude Code on the operator's Mac, in their ch
 - **Freeze:** the core is frozen at `v0.31.0` from 2026-12-25, and G2 is due on Monday, 2027-01-04, its evidence window open from 2027-01-01 at the earliest ([ADR 0004](adr/0004-freeze-and-g2-dates.md)). Until G2 is signed only documentation changes; a defect that blocks G2 is fixed in a new release, and the sample starts again on it.
 - **The live check of `v0.31.0`** passed on 2026-12-25: T-0025 (R1, `ts-mini`, in the runner container), every stage and gate in one round, no denial, merged by the App ($0.43). STATUS's platform log has the numbers.
 - **GitHub blocks `pull_request_target` on public repositories by default,** which stopped `policy-check` on T-0025's PR. The operator added an Actions policy that allows it for `policy-check.yml` alone on both fixtures (operator guide, Footprint). `ts-mini`'s is proven by T-0025; `py-mini`'s has not run yet.
+- **G2 is prepared, not started (2026-12-25 and 26).** Its evidence window is closed, and no task has been created since T-0025.
+  - #121: the operator guide's [run order](operator-guide.md#run-order), case by case, from a free rehearsal with replayed sessions.
+  - #122: both fixture mirrors reset, and `ts-mini`'s `factory` label created (Waiting on the operator, item 5).
+  - #123: Docker had no address range left for a task's network, which the rehearsal could not show, since replayed sessions use none. The operator added a range. `pnpm test:runner` then passed on this Mac with the networks it makes itself (14 passed, the online case skipped).
+  - `factoryctl doctor` on 2026-12-26: no `fail`, and two warnings, `SSH_AUTH_SOCK` and retention.
 
 ## P2-13, the code graph in shadow mode (2026-10-23)
 
@@ -138,7 +143,7 @@ Every release up to `v0.31.0` is tagged and published; the operator's home has `
 - **Tagging is no longer the operator's step:** the `release` workflow tags and publishes a version when its bump merges (operator guide, Releases).
 - **The backfill is done:** `v0.20.0` to `v0.25.0`, merged before the workflow existed, were tagged and published by running it by hand with each merge commit.
 - **Installing stays with the operator:** `factoryctl release install`, `release use` and `factoryctl doctor`, for the releases they will run: the latest one, not each in turn. Record it in STATUS's Factory release row.
-- **The eval suite's spend:** the `software-factory-ci` Console workspace reached its monthly API usage limit on 2026-10-22, and every eval run failed from then until it reset on 2026-11-01. The G2 sample's month draws on the same limit: the operator checks it before the freeze.
+- **The eval suite's spend:** the `software-factory-ci` Console workspace reached its monthly API usage limit on 2026-10-22, and every eval run failed from then until it reset on 2026-11-01. The G2 sample's month draws on the same limit: the operator checks January's before the window opens.
 - **Manual eval runs:** `gh` on this Mac signs in with a fine-grained token that can push workflow files but cannot start a workflow (no Actions: write), so `gh workflow run` returns 403. The operator starts a manual `factory-evals` run from the repository's Actions tab, or adds Actions: Read and write to that token. A manual run costs about $1.90 for the visible and holdout suites, plus up to $1.50 for the smoke task.
 - **The operator's Mac:** a local session (the Claude Desktop app, or `claude remote-control` in their checkout) can run what needs their machine: `doctor`, live tasks and the mirror reset. The operator-only commands still refuse inside any Claude Code session.
 
@@ -154,6 +159,8 @@ Every release up to `v0.31.0` is tagged and published; the operator's home has `
    - **Until the window opens:** merge nothing into either mirror. A task whose change is already merged stops at the spec gate, as T-0021 did. If a `main` has moved, reset it again: `node scripts/mirror-fixture.ts NAME --footprint --factory-ref v0.31.0 --push --reset --rulesets`.
 
 ## What comes next
+
+**Next is item 4, G2.** Items 1 to 3 are done and kept for their findings.
 
 1. **The flaky holdout case ended with the pin move (2026-11-17).** On the 2.1.286 pin the nightly holdout suite failed `triage-ci-config-r3` in 3 of 10 runs (2026-11-05, 2026-11-06 and 2026-11-11; score 0.33: the triager was dispatched, but the text the regex read had no `RESULT:` line it accepts). The visible case `triage-docs-r0` failed the same way once (2026-11-02). On the 2.1.306 pin the case passed every run: 3 of 3 in CI (2026-11-15 to 17), and 30 of 30 in a local sample on 2026-11-17, each ending with the exact line `RESULT: R3`, the triager proposing R3, in 2 turns. Neither the triager nor the case changed between the two periods.
    - **What the graders read:** `last_message` is the trace's last assistant text, a subagent's included (checked in the pinned CLI). On 2.1.306 a trace carries no subagent assistant text, so only the session's own reply is graded. Whether a subagent's reply was the cause on 2.1.286 was not checked.
@@ -178,6 +185,9 @@ Every release up to `v0.31.0` is tagged and published; the operator's home has `
      - `drill serve-kill`;
      - the drift, restore and kill-switch drills;
      - `factoryctl gate G2`.
+   - **Who runs what:** the run order is written for the operator's two terminals. Of its commands, `approve`, `reject`, `unhalt`, `drill serve-kill` and `drill kill-switch` refuse inside Claude Code. The agent gives the operator one step at a time, follows it with `factoryctl status` and `gh`, and checks each row's result before the next. It starts nothing that bills without the operator's word, and leaves every spec gate and merge gate to them.
+   - **Costs:** about $7 for the sample, at $0.43 to $0.49 a task. No R3 case has run live, so the seeded suite's cost is not known; read it from the first one.
+   - **If an attempt fails, it counts:** do not cancel or re-create it to replace it. At least 11 of the first 15 must merge untouched. A defect in the factory that blocks G2 is fixed in a new release, and the window and the sample start again on it (ADR 0004).
    - Open the `gates/G2` evidence PR and STOP for the operator's signature (G2-7). R2 auto-merge stays off.
 5. **Phase 3** only after G2 is signed (Appendix A, Phase 3 kickoff).
 
