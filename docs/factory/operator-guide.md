@@ -690,6 +690,19 @@ pnpm test:runner
 
 On Linux hosts with AppArmor, the runner is AppArmor-unconfined so that its Bash sandbox can create namespaces. On Ubuntu 24.04, also allow unprivileged user namespaces: `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`. Docker Desktop on a Mac needs neither.
 
+### Docker's address ranges
+
+Docker gives each network a range from a fixed set, which about 30 networks use up. Many Compose projects on one machine can take them all, stopped ones included, and then no task network can be made. Add a range to the engine's settings rather than removing other projects' networks: in Docker Desktop, Settings → Docker Engine, next to the other keys:
+
+```json
+"default-address-pools": [
+  { "base": "172.17.0.0/16", "size": 16 },
+  { "base": "10.198.0.0/16", "size": 24 }
+]
+```
+
+Pick a range that neither your own network nor a VPN uses. **Apply & restart** stops every running container, and only those with a restart policy come back by themselves. Existing networks keep their ranges; Docker's own `bridge` network may move into the new one.
+
 ## Gate G0
 
 The operator signs each gate by approving its evidence PR. For G0, take these steps:
@@ -769,6 +782,13 @@ This order uses each of the 30 seeded cases once. An R0–R1 run has cost $0.43 
 - Check the month's API limit in the Console. The nightly evals draw on it too.
 - `factoryctl doctor` shows no `fail`, and `factoryctl status` shows no unfinished task.
 - Neither fixture has an open PR.
+- Docker has room for three task networks. Each running task gets its own, and a task whose network cannot be made cannot run. This makes three and removes them; it should print three network IDs, then the three names:
+
+  ```bash
+  for i in 1 2 3; do docker network create --internal sf-probe-$i; done; docker network rm sf-probe-1 sf-probe-2 sf-probe-3
+  ```
+
+  If it says `all predefined address pools have been fully subnetted`, give Docker another range: [Docker's address ranges](#dockers-address-ranges).
 - Both fixtures have the `factory` label. `ts-mini`'s was created on 2026-12-26.
 - Both mirrors are at `v0.31.0`'s fixture base. They were reset to it on 2026-12-26: `ts-mini` to `b064a70`, `py-mini` to `fcc9d4f`. Check that neither has moved since:
 
