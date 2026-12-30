@@ -96,7 +96,7 @@ Status values: `todo`, `doing`, `review`, `done`, `blocked`, `deferred`. A deliv
 
 | ID | Deliverable | Track | Status | PR | Evidence |
 |---|---|---|---|---|---|
-| P3-01 | Eval-replay gate | core | todo | | |
+| P3-01 | Eval-replay gate | core | todo | | Design drafted before G2, documentation only: [ADR 0005](adr/0005-eval-replay-gate.md). No code until G2 is signed |
 | P3-02 | Ingestion relays | core | todo | | |
 | P3-03 | Deploy adapter | core | todo | | |
 | P3-04 | Model router | core | todo | | |
