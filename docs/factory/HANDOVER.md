@@ -4,7 +4,7 @@ A new Claude Code session picks up the factory's development from here. Read thi
 
 ## Starting a new session
 
-The work moves between sessions and Claude accounts. From 2026-10-25 it runs in a Claude Code session on the operator's Mac, in their checkout; on 2026-10-27 it moves to another Claude account on the same Mac and checkout, on 2026-11-16 to another again, and on 2026-11-21 and 2026-12-25 to another again, each on the same Mac and checkout. This file was last readied on 2026-12-26 for the session that runs G2, on or after 2027-01-01, whichever account it runs under. Nothing but this repository carries over: no reminder, scheduled check-in, PR subscription or plan file from an earlier session reaches a new one.
+The work moves between sessions and Claude accounts. From 2026-10-25 it runs in a Claude Code session on the operator's Mac, in their checkout; on 2026-10-27 it moves to another Claude account on the same Mac and checkout, on 2026-11-16 to another again, and on 2026-11-21 and 2026-12-25 to another again, each on the same Mac and checkout. This file was last readied on 2026-12-30 for the session that runs G2, on or after 2027-01-01, under another account again. **Its first step is the factory's API key** (Waiting on the operator, item 6). Nothing but this repository carries over: no reminder, scheduled check-in, PR subscription or plan file from an earlier session reaches a new one.
 
 1. Read [`CLAUDE.md`](../../CLAUDE.md), then this file to the end, then STATUS's Current phase row and the deviations log.
 2. Check GitHub: open PRs, the latest release and `ci` on `main`. On 2026-12-26 the latest release was `v0.31.0`, `ci` was green on `64eaa83` (#123's merge), and only Dependabot's PRs were open. The nightly evals run on weekdays only. The Dependabot PRs are the operator's to merge, close or rebase, and all wait until G2 is signed ([ADR 0004](adr/0004-freeze-and-g2-dates.md)):
@@ -15,8 +15,8 @@ The work moves between sessions and Claude accounts. From 2026-10-25 it runs in 
 3. Branches:
    - Merged `claude/*` branches may still be on the remote and in the checkout: `claude/g2-docker-ranges` (#123) and this handover's `claude/handover-1226` were at the handover. `git branch -r --merged origin/main` lists them; delete them only with the operator's agreement. Start new work on a fresh branch from `main`.
 4. The move to the operator's Mac is done (the next section). On the same Mac and checkout, a new account only checks that `git status` is clean on `main`, pulls, and runs `pnpm install --frozen-lockfile`; on another machine, work through that section again.
-   - **The account switch changes no factory credential:** live runs use the API key file in `$FACTORY_HOME`, and the eval CI the `software-factory-ci` workspace's secret, not the Claude Code login. `gh` keeps the operator's own token.
-5. No decision is open, and one piece of work is due: G2 (What comes next, item 4). Do not open its evidence window before 2027-01-01, nor before the operator says to start; nothing in `factoryctl` enforces the date.
+   - **The account switch itself changes no factory credential** (the API key is replaced at the next one because it expires): live runs use the API key file in `$FACTORY_HOME`, and the eval CI the `software-factory-ci` workspace's secret, not the Claude Code login. `gh` keeps the operator's own token.
+5. One piece of work is due: G2 (What comes next, item 4). The only open decisions are ADR 0005's four questions, and none is needed before G2. Do not open its evidence window before 2027-01-01, nor before the operator says to start; nothing in `factoryctl` enforces the date.
 
 ## Moving the work to the operator's Mac
 
@@ -157,6 +157,7 @@ Every release up to `v0.31.0` is tagged and published; the operator's home has `
 5. **The mirror reset before the G2 sample** is done (2026-12-26): on the operator's word the agent put both fixture mirrors back at `v0.31.0`'s fixture base, `ts-mini` at `b064a70` (it was at `3c19f3c`) and `py-mini` at `fcc9d4f` (it was at `55252a6`), and created the `factory` label on `ts-mini`.
    - **How:** `FACTORY_GITHUB_TOKEN` was not set in the agent's shell, so it built the commits with the functions `scripts/mirror-fixture.ts` uses, checked them against the script's own output, and pushed them with the operator's `git` sign-in. The rulesets were compared with `v0.31.0`'s, not reapplied: both match on each mirror.
    - **Until the window opens:** merge nothing into either mirror. A task whose change is already merged stops at the spec gate, as T-0021 did. If a `main` has moved, reset it again: `node scripts/mirror-fixture.ts NAME --footprint --factory-ref v0.31.0 --push --reset --rulesets`.
+6. **The factory's API key** (`$FACTORY_HOME/secrets/anthropic.key`) expires on 2026-12-31 (UTC), by the Console's notice of 2026-12-29. The operator replaces it in the next session, by their decision of 2026-12-30, and before the G2 window opens: from the expiry until then no live task can run, and none is planned. `doctor` checks the file's permissions, not whether the API accepts the key, so check that with a free request to the models endpoint. The `software-factory-ci` key's expiry is to be checked too.
 
 ## What comes next
 
@@ -191,6 +192,7 @@ Every release up to `v0.31.0` is tagged and published; the operator's home has `
    - **If an attempt fails, it counts:** do not cancel or re-create it to replace it. At least 11 of the first 15 must merge untouched. A defect in the factory that blocks G2 is fixed in a new release, and the window and the sample start again on it (ADR 0004).
    - Open the `gates/G2` evidence PR and STOP for the operator's signature (G2-7). R2 auto-merge stays off.
 5. **Phase 3** only after G2 is signed (Appendix A, Phase 3 kickoff).
+   - P3-01's design is drafted in [ADR 0005](adr/0005-eval-replay-gate.md) (2026-12-30, at the operator's request). It is a proposal: its four open questions are the operator's, the rule freezes by 2027-01-29, and no code for it starts before G2 is signed.
 
 ## How the operator and the agent work
 
